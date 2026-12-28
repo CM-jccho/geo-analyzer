@@ -4,9 +4,18 @@ import { useCallback, useRef, useState } from "react";
 import type { AnalysisResult } from "@/lib/types";
 import ResultView from "./_components/ResultView";
 import ContactForm from "./_components/ContactForm";
-import SiteNav from "./_components/SiteNav";
+import SiteNav, { type NavItem } from "./_components/SiteNav";
 
 type Phase = "idle" | "running" | "done" | "error";
+
+const NAV_ITEMS: NavItem[] = [
+  { kind: "link", href: "#features", label: "기능" },
+  { kind: "link", href: "#levels", label: "성숙도" },
+  { kind: "link", href: "#pricing", label: "가격" },
+  { kind: "link", href: "#contact", label: "문의" },
+  { kind: "link", href: "/security", label: "보안 스캔", highlight: true },
+  { kind: "link", href: "/login", label: "로그인" },
+];
 
 const EVOLUTION = [
   {
@@ -30,10 +39,11 @@ const EVOLUTION = [
   },
 ];
 
+// icon: 24×24 선 아이콘의 path (돋보기 · 과녁 · 막대그래프)
 const FEATURES = [
-  { title: "GEO 진단", desc: "AI 가시성·브랜드 인식·인용 구조를 5레벨로 점수화", icon: "🔍" },
-  { title: "브랜드 분석", desc: "여러 LLM이 브랜드를 일관되게 설명하는지 측정", icon: "🎯" },
-  { title: "모니터링", desc: "언급 빈도·SOV·예측 가능성을 지속 추적", icon: "📊" },
+  { title: "GEO 진단", desc: "AI 가시성·브랜드 인식·인용 구조를 5레벨로 점수화", icon: "M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l4.5 4.5" },
+  { title: "브랜드 분석", desc: "여러 LLM이 브랜드를 일관되게 설명하는지 측정", icon: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 12h.01" },
+  { title: "모니터링", desc: "언급 빈도·SOV·예측 가능성을 지속 추적", icon: "M4 20h16M7 16v-4M12 16V5M17 16V9" },
 ];
 
 const LEVELS = [
@@ -145,7 +155,7 @@ export default function Home() {
   return (
     <div>
       {/* 네비게이션 */}
-      <SiteNav />
+      <SiteNav brand="GEO Analyzer" items={NAV_ITEMS} />
 
       {/* Hero */}
       <section className="bg-gradient-to-b from-white to-slate-50">
@@ -162,13 +172,13 @@ export default function Home() {
             검색의 패러다임이 바뀔 때마다 최적화의 기준도 바뀝니다. URL을 입력하면 AI가 당신의 사이트를 어떻게 보는지 진단해 드립니다.
           </p>
 
-          <div className="mx-auto mt-8 flex max-w-xl gap-2">
+          <div className="mx-auto mt-8 max-w-xl flex flex-col gap-2 [@media(min-width:24rem)]:flex-row">
             <input
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && analyze()}
               placeholder="https://your-website.com"
-              className="flex-1 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-slate-900"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-slate-900"
             />
             <button onClick={analyze} disabled={phase === "running"} className="whitespace-nowrap rounded-lg bg-slate-900 px-6 py-3 font-medium text-white disabled:opacity-50">
               {phase === "running" ? "분석 중…" : "분석 시작 →"}
@@ -194,8 +204,8 @@ export default function Home() {
         {phase === "error" && <p className="rounded-lg bg-red-50 p-4 text-sm text-red-600">⚠ {error}</p>}
 
         {phase === "done" && jobId && (
-          <div className="mb-4 flex items-center gap-2">
-            <input readOnly value={shareUrl} className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500" />
+          <div className="mb-4 flex flex-col gap-2 [@media(min-width:24rem)]:flex-row">
+            <input readOnly value={shareUrl} className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500" />
             <button onClick={copy} className="whitespace-nowrap rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">
               {copied ? "복사됨 ✓" : "링크 복사"}
             </button>
@@ -217,7 +227,7 @@ export default function Home() {
           <section className="mx-auto max-w-5xl px-5 py-16">
             <h2 className="mb-2 text-center text-2xl font-bold">검색 최적화의 진화</h2>
             <p className="mb-8 text-center text-slate-500">“이제 기준은 Google이 아니라 AI다”</p>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {EVOLUTION.map((e) => (
                 <div key={e.tag} className={`rounded-2xl border p-6 ${e.active ? "border-blue-500 bg-blue-50" : "border-slate-200 bg-white"}`}>
                   <div className="flex items-center justify-between">
@@ -238,7 +248,9 @@ export default function Home() {
               <div className="grid gap-4 sm:grid-cols-3">
                 {FEATURES.map((f) => (
                   <div key={f.title} className="rounded-2xl border border-slate-200 bg-white p-6">
-                    <div className="text-2xl">{f.icon}</div>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-8 w-8 text-slate-600" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={f.icon} />
+                    </svg>
                     <p className="mt-3 font-semibold">{f.title}</p>
                     <p className="mt-1 text-sm text-slate-500">{f.desc}</p>
                   </div>

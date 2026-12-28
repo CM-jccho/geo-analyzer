@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ScanResult, ScanType } from "@/lib/scan/types";
 import ScanDashboard from "../_components/ScanDashboard";
+import SiteNav, { type NavItem } from "../_components/SiteNav";
 
 type Phase = "idle" | "running" | "done" | "error";
 const STEPS = ["타깃 검증", "스캐닝 엔진 구동", "취약점 탐지", "리포트 생성"];
@@ -102,35 +103,34 @@ export default function SecurityScanner() {
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const navItems: NavItem[] = [
+    { kind: "status", label: `${planLabel} 플랜${remaining !== null ? ` · 남은 ${remaining}회` : ""}` },
+    { kind: "action", label: "플랜 키", onSelect: () => setShowPlanKey((v) => !v) },
+    { kind: "link", href: "/", label: "← GEO Analyzer" },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
-      <nav className="border-b border-slate-800">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
-          <span className="font-bold tracking-tight">
-            AutoSec <span className="text-emerald-400">Scanner</span>
-          </span>
-          <div className="flex items-center gap-4 text-sm">
-            <span className="rounded-full border border-slate-700 px-3 py-0.5 text-slate-300">
-              {planLabel} 플랜{remaining !== null ? ` · 남은 ${remaining}회` : ""}
-            </span>
-            <button onClick={() => setShowPlanKey((v) => !v)} className="text-slate-400 hover:text-slate-100">플랜 키</button>
-            <a href="/" className="text-slate-400 hover:text-slate-100">← GEO Analyzer</a>
-          </div>
-        </div>
+      <SiteNav
+        tone="dark"
+        brand={<>AutoSec <span className="text-emerald-400">Scanner</span></>}
+        items={navItems}
+      >
         {showPlanKey && (
           <div className="border-t border-slate-800 bg-slate-900">
-            <div className="mx-auto flex max-w-5xl items-center gap-2 px-5 py-3">
+            <div className="mx-auto max-w-5xl px-5 py-3 flex flex-col gap-2 [@media(min-width:24rem)]:flex-row">
               <input
+                autoFocus
                 value={planKey}
                 onChange={(e) => setPlanKey(e.target.value)}
                 placeholder="Pro/Enterprise 플랜 키 입력"
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm outline-none focus:border-emerald-500"
               />
-              <button onClick={savePlanKey} className="rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-900">저장</button>
+              <button onClick={savePlanKey} className="whitespace-nowrap rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-900">저장</button>
             </div>
           </div>
         )}
-      </nav>
+      </SiteNav>
 
       <main className="mx-auto max-w-5xl px-5 py-12">
         <header className="mb-8">
@@ -144,19 +144,19 @@ export default function SecurityScanner() {
               <button
                 key={t}
                 onClick={() => setType(t)}
-                className={`rounded-md px-4 py-1.5 font-medium transition ${type === t ? "bg-slate-100 text-slate-900" : "text-slate-400 hover:text-slate-100"}`}
+                className={`break-keep rounded-md px-4 py-1.5 font-medium transition ${type === t ? "bg-slate-100 text-slate-900" : "text-slate-400 hover:text-slate-100"}`}
               >
                 {t === "url" ? "URL 스캔 (DAST)" : "GitHub 저장소 (SAST)"}
               </button>
             ))}
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 [@media(min-width:24rem)]:flex-row">
             <input
               value={target}
               onChange={(e) => setTarget(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && scan()}
               placeholder={type === "url" ? "https://api.example.com" : "https://github.com/org/repo"}
-              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none placeholder:text-slate-600 focus:border-emerald-500"
+              className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none placeholder:text-slate-600 focus:border-emerald-500"
             />
             <button
               onClick={scan}
@@ -178,8 +178,8 @@ export default function SecurityScanner() {
           {phase === "error" && <p className="mt-4 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">⚠ {error}</p>}
 
           {phase === "done" && scanId && (
-            <div className="mt-4 flex items-center gap-2">
-              <input readOnly value={shareUrl} className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-400" />
+            <div className="mt-4 flex flex-col gap-2 [@media(min-width:24rem)]:flex-row">
+              <input readOnly value={shareUrl} className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-400" />
               <button onClick={copy} className="whitespace-nowrap rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium hover:bg-slate-800">
                 {copied ? "복사됨 ✓" : "리포트 링크 복사"}
               </button>
