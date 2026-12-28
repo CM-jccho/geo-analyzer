@@ -66,7 +66,7 @@ export default function SiteNav({ brand, items, tone = "light", children }: Prop
     }
     if (item.kind === "action") {
       return (
-        <button key={item.label} type="button" onClick={() => { setOpen(false); item.onSelect(); }} className={`${itemClass} ${t.item}`}>
+        <button key={item.label} type="button" onClick={() => { if (open) buttonRef.current?.focus(); setOpen(false); item.onSelect(); }} className={`${itemClass} ${t.item}`}>
           {item.label}
         </button>
       );
