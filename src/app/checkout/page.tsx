@@ -41,12 +41,12 @@ export default function Checkout() {
         <p className="text-sm text-slate-500">선택 상품</p>
         <p className="mt-1 text-lg font-semibold">{item.name}</p>
         <p className="mt-4 text-3xl font-bold">₩{item.amount.toLocaleString("ko-KR")}</p>
-        <div className="mt-4 flex gap-2 text-sm">
+        <div className="mt-4 flex flex-wrap gap-2 text-sm">
           {Object.values(CHECKOUT_ITEMS).map((it) => (
             <button
               key={it.key}
               onClick={() => setPlan(it.key)}
-              className={`rounded-lg border px-3 py-1.5 ${plan === it.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300"}`}
+              className={`whitespace-nowrap rounded-lg border px-3 py-1.5 ${plan === it.key ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300"}`}
             >
               {it.name}
             </button>
