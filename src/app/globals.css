@@ -9,3 +9,9 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+/* 한국어 제목·본문은 단어 단위로 줄바꿈 */
+h1, h2, h3, h4, p, li {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}

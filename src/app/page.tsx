@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import type { AnalysisResult } from "@/lib/types";
 import ResultView from "./_components/ResultView";
 import ContactForm from "./_components/ContactForm";
+import SiteNav from "./_components/SiteNav";
 
 type Phase = "idle" | "running" | "done" | "error";
 
@@ -144,19 +145,7 @@ export default function Home() {
   return (
     <div>
       {/* 네비게이션 */}
-      <nav className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
-          <span className="font-bold tracking-tight">GEO Analyzer</span>
-          <div className="flex gap-5 text-sm text-slate-600">
-            <a href="#features" className="hover:text-slate-900">기능</a>
-            <a href="#levels" className="hover:text-slate-900">성숙도</a>
-            <a href="#pricing" className="hover:text-slate-900">가격</a>
-            <a href="#contact" className="hover:text-slate-900">문의</a>
-            <a href="/security" className="font-medium text-emerald-600 hover:text-emerald-700">보안 스캔</a>
-            <a href="/login" className="hover:text-slate-900">로그인</a>
-          </div>
-        </div>
-      </nav>
+      <SiteNav />
 
       {/* Hero */}
       <section className="bg-gradient-to-b from-white to-slate-50">
